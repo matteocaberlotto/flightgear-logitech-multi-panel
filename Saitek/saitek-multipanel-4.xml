@@ -1,5 +1,6 @@
 <!-- Modified from pfefferFlight/flightgear-saitek (GPL-3.0).
      2026-11-26: Add Octal A320 FCU bindings and use a 12-byte feature payload.
+     2026-11-26: Add Octal AP1/A-THR switches, mode annunciation and IAS feedback.
      https://github.com/pfefferFlight/flightgear-saitek -->
 <PropertyList>
 
@@ -42,11 +43,36 @@
 
 	
     # Modes handled by the Octal A320 FCU.
-    var isOctalMode = func(status) {
-        return (status == "ALT" or status == "IAS" or status == "HDG" or status == "VS")
-            and contains(globals, "fcu")
+    var isOctal = func() {
+        return contains(globals, "fcu")
             and contains(fcu, "FCUController")
             and getprop("/it-autoflight/input/alt") != nil;
+    };
+
+    var isOctalMode = func(status) {
+        return (status == "ALT" or status == "IAS" or status == "HDG" or status == "VS")
+            and isOctal();
+    };
+
+    var getOctalLEDs = func() {
+        if (!fcu.FCUController.FCUworking) { return 0; }
+        var lateral = getprop("/it-autoflight/text/lat");
+        var vertical = getprop("/it-autoflight/text/vert");
+        var approach = (getprop("/it-autoflight/output/loc-arm") or lateral == "LOC")
+            and (getprop("/it-autoflight/output/gs-arm") or vertical == "G/S");
+        return (getprop("/it-autoflight/output/ap1") ? 1 : 0)
+            + (lateral == "HDG" ? 2 : 0)
+            + ((lateral == "LNAV" or getprop("/it-autoflight/output/lnav-arm")) ? 4 : 0)
+            + (!getprop("/it-autoflight/input/spd-managed") ? 8 : 0)
+            + ((vertical == "ALT HLD" or vertical == "ALT CAP") ? 16 : 0)
+            + ((vertical == "V/S" or vertical == "FPA") ? 32 : 0)
+            + (approach ? 64 : 0);
+    };
+
+    var setOctalAutothrust = func(enabled) {
+        if (getprop("/it-autoflight/output/athr") != enabled) {
+            fcu.FCUController.ATHR();
+        }
     };
 
     var getOctalDisplay = func(status, line) {
@@ -73,10 +99,12 @@
             if (heading == nil) { return blank; }
             return input_helpers.ascii2saitek(sprintf("  %03.0f", heading));
         }
-        if (!getprop("/it-autoflight/custom/show-spd")) { return blank; }
         var machMode = getprop("/it-autoflight/input/kts-mach");
         var speedPath = machMode ? "/it-autoflight/input/mach" : "/it-autoflight/input/kts";
-        if (getprop("/it-autoflight/input/spd-managed")) { speedPath ~= "-preview"; }
+        if (getprop("/it-autoflight/input/spd-managed")
+            and getprop("/it-autoflight/custom/show-spd")) {
+            speedPath ~= "-preview";
+        }
         var speed = getprop(speedPath);
         if (speed == nil) { return blank; }
         var format = machMode ? "%6.2f" : "%5.0f";
@@ -134,6 +162,7 @@
 		var line1bytes = getDisplayBytes(0);
 		var line2bytes = getDisplayBytes(1);
 
+        if (isOctal()) { ledByte = getOctalLEDs(); }
 		return line1bytes ~ line2bytes ~ chr(ledByte) ~ chr(0);
 	};
 
@@ -286,12 +315,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased");</script>
+			<script>if (isOctal()) { fcu.FCUController.AP1(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased");</script>
+				<script>if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -422,12 +451,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle");</script>
+			<script>if (isOctal()) { setOctalAutothrust(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle");</script>
+				<script>if (isOctal()) { setOctalAutothrust(0); } else { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -522,6 +551,13 @@
 		<watch>/it-autoflight/custom/show-hdg</watch>
 		<watch>/it-autoflight/custom/show-spd</watch>
 		<watch>/it-autoflight/custom/trk-fpa</watch>
+		<watch>/it-autoflight/output/ap1</watch>
+		<watch>/it-autoflight/output/lnav-arm</watch>
+		<watch>/it-autoflight/output/loc-arm</watch>
+		<watch>/it-autoflight/output/gs-arm</watch>
+		<watch>/it-autoflight/text/lat</watch>
+		<watch>/it-autoflight/text/vert</watch>
+		<watch>/FMGC/FCU-working</watch>
 		<nasal-function>updateSaitekMultiPanel</nasal-function>
 	</report>
 
