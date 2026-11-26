@@ -1,7 +1,11 @@
+<!-- Modified from pfefferFlight/flightgear-saitek (GPL-3.0).
+     2026-11-26: Add Octal A320 FCU bindings and use a 12-byte feature payload.
+     https://github.com/pfefferFlight/flightgear-saitek -->
 <PropertyList>
 
 	<name>Saitek Pro Flight Multi Panel</name>
-	<debug-events type="bool">true</debug-events>
+	<name>Logitech Logitech Flight Multi Panel</name>
+	<debug-events type="bool">false</debug-events>
 	<data>
 		<selector-knob type="string">UNDEFINED</selector-knob>
 	</data>  
@@ -37,10 +41,53 @@
    
 
 	
+    # Modes handled by the Octal A320 FCU.
+    var isOctalMode = func(status) {
+        return (status == "ALT" or status == "IAS" or status == "HDG" or status == "VS")
+            and contains(globals, "fcu")
+            and contains(fcu, "FCUController")
+            and getprop("/it-autoflight/input/alt") != nil;
+    };
+
+    var getOctalDisplay = func(status, line) {
+        var blank = input_helpers.ascii2saitek("     ");
+        if (status == "ALT" or status == "VS") {
+            if (line == 0) {
+                var altitude = getprop("/it-autoflight/input/alt");
+                return input_helpers.ascii2saitek(sprintf("%5.0f", altitude));
+            }
+            if (status != "VS" or getprop("/it-autoflight/custom/trk-fpa")
+                or getprop("/it-autoflight/output/vert") != 1) { return blank; }
+            var vs = getprop("/it-autoflight/input/vs");
+            if (vs == nil) { return blank; }
+            if (vs < 0) {
+                return chr(254) ~ input_helpers.ascii2saitek(sprintf("%04.0f", -vs));
+            }
+            return input_helpers.ascii2saitek(sprintf("%5.0f", vs));
+        }
+        if (line != 0) { return blank; }
+        if (status == "HDG") {
+            if (!getprop("/it-autoflight/custom/show-hdg")
+                or getprop("/it-autoflight/custom/trk-fpa")) { return blank; }
+            var heading = getprop("/it-autoflight/input/hdg");
+            if (heading == nil) { return blank; }
+            return input_helpers.ascii2saitek(sprintf("  %03.0f", heading));
+        }
+        if (!getprop("/it-autoflight/custom/show-spd")) { return blank; }
+        var machMode = getprop("/it-autoflight/input/kts-mach");
+        var speedPath = machMode ? "/it-autoflight/input/mach" : "/it-autoflight/input/kts";
+        if (getprop("/it-autoflight/input/spd-managed")) { speedPath ~= "-preview"; }
+        var speed = getprop(speedPath);
+        if (speed == nil) { return blank; }
+        var format = machMode ? "%6.2f" : "%5.0f";
+        return input_helpers.ascii2saitek(sprintf(format, speed));
+    };
+
     var getSelectorStatus = func() { selectorNode.getValue() };
 
     var setSelectorStatus = func(status) {
 		selectorNode.setValue(status);
+		if (isOctalMode(status)) { return; }
 		if (! contains(sel2name, status) ) { print ("WARNING: Unkown status of selector knob: " ~ debug.string(status)); return; }
 		var propPath = input_helpers.watchMatchName(
 								 inputDeviceName: "saitek-multi",
@@ -73,6 +120,8 @@
 		# what to display when the selector is set to what
 
 		var getDisplayBytes = func(line) {
+            var status = getSelectorStatus();
+            if (isOctalMode(status)) { return getOctalDisplay(status, line); }
 			var val = getprop(basePath ~ "disp/disp", line);
 			if ( (val == input_helpers.nilValue) or (val == nil) ) { val = "     "; }
 #			print("getDisplayBytes----------");
@@ -85,7 +134,7 @@
 		var line1bytes = getDisplayBytes(0);
 		var line2bytes = getDisplayBytes(1);
 
-		return line1bytes ~ line2bytes ~ chr(ledByte) ~ chr(255) ~ chr(255) ~ chr(255); # adding two bytes makes it work better (making the display work in Windows 10 if enhanced power management is switched of in the windows registry)
+		return line1bytes ~ line2bytes ~ chr(ledByte) ~ chr(0);
 	};
 
     var adjustables = [
@@ -99,6 +148,23 @@
 
 	var adjustAp = func(factor) {
         var status = getSelectorStatus();
+        if (isOctalMode(status)) {
+            var direction = factor > 0 ? 1 : -1;
+            if (status == "ALT") {
+                fcu.FCUController.ALTAdjust(10 * direction);
+            } elsif (status == "IAS") {
+                var step = getprop("/it-autoflight/input/kts-mach") ? 10 : 1;
+                fcu.FCUController.SPDAdjust(step * direction);
+            } elsif (status == "HDG") {
+                if (!getprop("/it-autoflight/custom/trk-fpa")) {
+                    fcu.FCUController.HDGAdjust(direction);
+                }
+            } elsif (!getprop("/it-autoflight/custom/trk-fpa")
+                and getprop("/it-autoflight/output/vert") == 1) {
+                fcu.FCUController.VSAdjust(direction);
+            }
+            return;
+        }
         debug.dump(status);
         foreach(var disp; adjustables) {
           	if (disp.ID == status) { # Todo: change adjustables to a hash
@@ -427,7 +493,8 @@
 	</event>
 
 	<report>
-		<type>feature</type>
+		<report-id type="int">0</report-id>
+		<report-type>feature</report-type>
 		<watch>/instrumentation/altimeter/setting-inhg</watch>
 		<watch>/input/saitek-multi/leds/ap/led_ap</watch>
 		<watch>/input/saitek-multi/leds/ap/led_hdg</watch>
@@ -441,6 +508,20 @@
 		<watch>/input/saitek-multi/disp/disp[1]</watch>
  <!--   <watch>/input/adapter/refresh-headings</watch>  everything that is related to heading -->
  <!--   <watch>/input/adapter/refresh-alt</watch>  everything that is related to altitude -->
+		<watch>/input/saitek-multi/selector-knob</watch>
+		<watch>/it-autoflight/input/alt</watch>
+		<watch>/it-autoflight/input/vs</watch>
+		<watch>/it-autoflight/input/hdg</watch>
+		<watch>/it-autoflight/input/kts</watch>
+		<watch>/it-autoflight/input/kts-preview</watch>
+		<watch>/it-autoflight/input/mach</watch>
+		<watch>/it-autoflight/input/mach-preview</watch>
+		<watch>/it-autoflight/input/kts-mach</watch>
+		<watch>/it-autoflight/input/spd-managed</watch>
+		<watch>/it-autoflight/output/vert</watch>
+		<watch>/it-autoflight/custom/show-hdg</watch>
+		<watch>/it-autoflight/custom/show-spd</watch>
+		<watch>/it-autoflight/custom/trk-fpa</watch>
 		<nasal-function>updateSaitekMultiPanel</nasal-function>
 	</report>
 
