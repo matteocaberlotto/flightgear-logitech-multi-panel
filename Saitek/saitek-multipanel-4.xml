@@ -20,7 +20,6 @@
 
 	var basePath = "/input/saitek-multi/"; # caution: this is only used in the nasal code. If you change it, also change it in the xml part
    	var selectorNode  = props.globals.initNode(basePath ~ "selector-knob", "UNDEFINED", "STRING");
-	input_helpers.input_adapter_init(1);
 	
 	var sel2name = {
 		#         upper disp line      lower display line
@@ -32,14 +31,6 @@
 	};
 		
 	var leds = ["ap/led_ap", "ap/led_hdg", "ap/led_nav", "ap/led_ias", "ap/led_alt", "ap/led_vs", "ap/led_apr", "ap/led_rev"]; # the sequence must match the bit positions of the LEDs	
-	foreach (var led; leds) {
-#		var matchedName = matchName("saitek-multi", led);
-		var propPath = input_helpers.watchMatchName(
-								inputDeviceName: "saitek-multi",
-								name: led, 
-								propPath: basePath ~ "leds/" ~ led,
-								type: "BOOL");
-	};
    
 
 	
@@ -262,6 +253,13 @@
 
         if (isOctal()) { ledByte = getOctalLEDs(); }
         elsif (isCessnaKap140()) { ledByte = getCessnaLEDs(); }
+        elsif (contains(globals, "b777")) {
+            var apEngaged = getprop("/instrumentation/afds/inputs/AP");
+            if (apEngaged != nil) {
+                # The AP LED is bit 0. Keep the other LEDs from the adapter.
+                ledByte = 2 * int(ledByte / 2) + (apEngaged ? 1 : 0);
+            }
+        }
 		return line1bytes ~ line2bytes ~ chr(ledByte) ~ chr(0);
 	};
 
@@ -308,6 +306,17 @@
 		if (factor > 0)	{ input_helpers.buttonPressedMatchName(inputDeviceName: "saitek-multi", buttonName: curdisp["nameUp"],   btnType: "biased", param: 1); } 
 		else            { input_helpers.buttonPressedMatchName(inputDeviceName: "saitek-multi", buttonName: curdisp["nameDown"], btnType: "biased", param: 1); }
 #		gui.popupTip(sprintf(status ~ ": %.0f", getprop(curdisp.prop)  * curdisp.factor));
+	};
+
+	# Install bindings before the adapter registers property listeners.
+	input_helpers.input_adapter_init(1);
+	foreach (var led; leds) {
+#		var matchedName = matchName("saitek-multi", led);
+		var propPath = input_helpers.watchMatchName(
+								inputDeviceName: "saitek-multi",
+								name: led, 
+								propPath: basePath ~ "leds/" ~ led,
+								type: "BOOL");
 	};
       ]]>
 		</open>
@@ -629,6 +638,7 @@
 		<report-type>feature</report-type>
 		<watch>/instrumentation/altimeter/setting-inhg</watch>
 		<watch>/input/saitek-multi/leds/ap/led_ap</watch>
+		<watch>/instrumentation/afds/inputs/AP</watch>
 		<watch>/input/saitek-multi/leds/ap/led_hdg</watch>
 		<watch>/input/saitek-multi/leds/ap/led_nav</watch>
 		<watch>/input/saitek-multi/leds/ap/led_ias</watch>
