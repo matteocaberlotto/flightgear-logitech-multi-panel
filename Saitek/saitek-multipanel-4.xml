@@ -434,12 +434,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased");</script>
+			<script>if (isOctal()) { fcu.FCUController.HDGPull(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased"); }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_hdg", "biased");</script>
+				<script>if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_hdg", "biased"); }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -450,12 +450,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased");</script>
+			<script>if (isOctal()) { fcu.FCUController.HDGPush(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased"); }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_nav", "biased");</script>
+				<script>if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_nav", "biased"); }</script>
 			</binding>
 		</mod-up> 
 	</event>
