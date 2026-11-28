@@ -610,12 +610,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (is737YV()) { press737Mode("buttonVS"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); }</script>
+			<script>if (isOctal()) { fcu.FCUController.VSPull(); } elsif (is737YV()) { press737Mode("buttonVS"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_vs", "biased"); }</script>
+				<script>if (!isOctal() and !is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_vs", "biased"); }</script>
 			</binding>
 		</mod-up> 
 	</event>
