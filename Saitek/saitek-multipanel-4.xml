@@ -145,8 +145,10 @@
 	};
 
 	# Install bindings before the adapter registers property listeners.
-	if (!input_helpers.is737YV() and !input_helpers.isMD80()) {
+	if (!input_helpers.is737YV()) {
 		input_helpers.input_adapter_init(1);
+	}
+	if (!input_helpers.is737YV() and !input_helpers.isMD80()) {
 		foreach (var led; leds) {
 	#		var matchedName = matchName("saitek-multi", led);
 			var propPath = input_helpers.watchMatchName(
@@ -265,7 +267,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("apSwitch"); } else { if (input_helpers.is737YV()) { input_helpers.toggle737Autopilot(); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalAp(); } elsif (input_helpers.isCessnaKap140()) { input_helpers.setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } else { if (input_helpers.is737YV()) { input_helpers.toggle737Autopilot(); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalAp(); } elsif (input_helpers.isCessnaKap140()) { input_helpers.setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -281,7 +283,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("hdgPull"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonHDG"); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalHdg(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonHDG"); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalHdg(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -297,7 +299,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("nav"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonLNAV"); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalNav(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonLNAV"); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalNav(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -315,7 +317,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("spdSel"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonSPD"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_ias", "biased"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonSPD"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -331,7 +333,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("altHold"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonALT"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_alt", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_alt", "biased"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonALT"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_alt", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -351,7 +353,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("vertSpd"); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalVs(); } elsif (input_helpers.is737YV()) { input_helpers.press737Mode("buttonVS"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalVs(); } elsif (input_helpers.is737YV()) { input_helpers.press737Mode("buttonVS"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -367,7 +369,7 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("ils"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonAPPR"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_apr", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_apr", "biased"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonAPPR"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_apr", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
@@ -401,12 +403,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.setMD80Autothrottle(1); } else { if (input_helpers.is737YV()) { input_helpers.set737AutothrottleArm(1); } else { if (input_helpers.isOctal()) { input_helpers.setOctalAutothrust(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } else { if (input_helpers.is737YV()) { input_helpers.set737AutothrottleArm(1); } else { if (input_helpers.isOctal()) { input_helpers.setOctalAutothrust(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (input_helpers.isMD80()) { input_helpers.setMD80Autothrottle(0); } else { if (input_helpers.is737YV()) { input_helpers.set737AutothrottleArm(0); } else { if (input_helpers.isOctal()) { input_helpers.setOctalAutothrust(0); } else { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
+				<script>if (input_helpers.isMD80()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } else { if (input_helpers.is737YV()) { input_helpers.set737AutothrottleArm(0); } else { if (input_helpers.isOctal()) { input_helpers.setOctalAutothrust(0); } else { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>

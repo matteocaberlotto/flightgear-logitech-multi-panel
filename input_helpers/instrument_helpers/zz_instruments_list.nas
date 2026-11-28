@@ -15,6 +15,7 @@ var instrumentsProps = {
 		instr_radio_dme_generic,
 		instr_radio_transponder_generic,
 		instr_ap_generic,
+		instr_ap_md80,
 		instr_hdg_ind_generic,
 
 # cessna 172p		

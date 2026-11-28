@@ -10,6 +10,16 @@
 
 var nameDeviations = {
 	"saitek-multi": {
+		"ap/md80": {
+			"ap/btn_on_off": "ap/fgcp_apSwitch",
+			"ap/btn_hdg": "ap/fgcp_hdgPull",
+			"ap/btn_nav": "ap/fgcp_nav",
+			"ap/btn_ias": "ap/fgcp_spdSel",
+			"ap/btn_alt": "ap/fgcp_altHold",
+			"ap/btn_vs": "ap/fgcp_vertSpd",
+			"ap/btn_apr": "ap/fgcp_ils",
+			"ap/btn_throttle": "ap/fgcp_athr"
+		},
 		# Cessna 172p
 		"ap/kap140": {
 			# "LED/display/button in input device": "LED/annunciator/button of the instrument"
