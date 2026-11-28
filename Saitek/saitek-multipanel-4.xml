@@ -201,99 +201,11 @@
             + ((lateral == 5 or armed == 5) ? 128 : 0);
     };
 
-    var is737YV = func() { return getprop("/sim/aero") == "737-800YV"; };
-    var mcp737Input = "/it-autoflight/input/";
-    var mcp737Output = "/it-autoflight/output/";
-    var mcp737Course = "/instrumentation/nav[0]/radials/selected-deg";
-    var mcp737Settings = {
-        ALT: {path: mcp737Input ~ "alt", step: 100, min: 0, max: 49900, format: "%5.0f"},
-        VS: {path: mcp737Input ~ "vs", step: 100, min: -6000, max: 8000, format: "%5.0f"},
-        HDG: {path: mcp737Input ~ "hdg", step: 1, circle: 1, format: "  %03.0f"},
-        CRS: {path: mcp737Course, step: 1, circle: 1, format: "  %03.0f"},
-        IAS: {path: mcp737Input ~ "spd-kts", step: 1, min: 100, max: 330, format: "%5.0f"},
-        MACH: {path: mcp737Input ~ "spd-mach", step: 0.01, min: 0.2, max: 0.9, format: "%6.2f"}
-    };
-
-    var get737Setting = func(status) {
-        if (status == "IAS" and getprop(mcp737Input ~ "kts-mach")) { status = "MACH"; }
-        return mcp737Settings[status];
-    };
-
-    var get737Display = func(status, line) {
-        var blank = input_helpers.ascii2saitek("     ");
-        if (line == 1) {
-            if ((status != "ALT" and status != "VS") or getprop(mcp737Output ~ "vert") != 1) {
-                return blank;
-            }
-            status = "VS";
-        } elsif (status == "VS") {
-            status = "ALT";
-        }
-        var setting = get737Setting(status);
-        if (setting == nil) { return blank; }
-        var value = getprop(setting.path);
-        if (value == nil) { return blank; }
-        if (status == "VS" and value < 0) {
-            return chr(254) ~ input_helpers.ascii2saitek(sprintf("%04.0f", -value));
-        }
-        return input_helpers.ascii2saitek(sprintf(setting.format, value));
-    };
-
-    var adjust737 = func(status, factor) {
-        var setting = get737Setting(status);
-        if (setting == nil) { return; }
-        var value = getprop(setting.path);
-        if (value == nil) { return; }
-        value += setting.step * factor;
-        if (contains(setting, "circle")) {
-            if (value > 360) { value = 1; }
-            if (value < 0) { value = 359; }
-        } else {
-            value = math.clamp(value, setting.min, setting.max);
-        }
-        setprop(setting.path, value);
-    };
-
-    var get737LEDs = func() {
-        var lat = getprop(mcp737Output ~ "lat");
-        var vert = getprop(mcp737Output ~ "vert");
-        return ((getprop(mcp737Output ~ "ap1") or getprop(mcp737Output ~ "ap2")) ? 1 : 0)
-            + (lat == 0 ? 2 : 0)
-            + ((lat == 1 or getprop(mcp737Input ~ "lat-arm") == 1) ? 4 : 0)
-            + ((getprop(mcp737Output ~ "athr") == 1 and getprop(mcp737Output ~ "thr-mode") == 0) ? 8 : 0)
-            + (vert == 0 ? 16 : 0)
-            + (vert == 1 ? 32 : 0)
-            + ((vert == 2 or getprop(mcp737Output ~ "appr-armed") == 1) ? 64 : 0);
-    };
-
-    var toggle737Autopilot = func() {
-        var cmdA = getprop(mcp737Output ~ "ap1");
-        var cmdB = getprop(mcp737Output ~ "ap2");
-        if (cmdA == nil or cmdB == nil) { return; }
-        if (cmdA or cmdB) {
-            if (cmdA) { setprop(mcp737Input ~ "ap1", 0); }
-            if (cmdB) { setprop(mcp737Input ~ "ap2", 0); }
-        } else {
-            setprop(mcp737Input ~ "ap1", 1);
-        }
-    };
-
-    var press737Mode = func(name) {
-        if (contains(globals, "itaf") and contains(itaf, name)) {
-            itaf[name]();
-        }
-    };
-
-    var set737AutothrottleArm = func(armed) {
-        setprop("/it-autoflight/custom/athr-armed", armed);
-        if (!armed) { setprop(mcp737Input ~ "athr", 0); }
-    };
-
     var getSelectorStatus = func() { selectorNode.getValue() };
 
     var setSelectorStatus = func(status) {
 		selectorNode.setValue(status);
-		if (isOctalMode(status) or isCessnaKap140() or is737YV() or input_helpers.isMD80()) { return; }
+		if (isOctalMode(status) or isCessnaKap140() or input_helpers.is737YV() or input_helpers.isMD80()) { return; }
 		if (! contains(sel2name, status) ) { print ("WARNING: Unkown status of selector knob: " ~ debug.string(status)); return; }
 		var propPath = input_helpers.watchMatchName(
 								 inputDeviceName: "saitek-multi",
@@ -329,7 +241,7 @@
             var status = getSelectorStatus();
             if (isOctalMode(status)) { return getOctalDisplay(status, line); }
             if (isCessnaKap140()) { return getCessnaDisplay(status, line); }
-            if (is737YV()) { return get737Display(status, line); }
+            if (input_helpers.is737YV()) { return input_helpers.get737Display(status, line); }
             if (input_helpers.isMD80()) { return input_helpers.getMD80Display(status, line); }
 			var val = getprop(basePath ~ "disp/disp", line);
 			if ( (val == input_helpers.nilValue) or (val == nil) ) { val = "     "; }
@@ -345,7 +257,7 @@
 
         if (isOctal()) { ledByte = getOctalLEDs(); }
         elsif (isCessnaKap140()) { ledByte = getCessnaLEDs(); }
-        elsif (is737YV()) { ledByte = get737LEDs(); }
+        elsif (input_helpers.is737YV()) { ledByte = input_helpers.get737LEDs(); }
         elsif (input_helpers.isMD80()) { ledByte = input_helpers.getMD80LEDs(); }
         elsif (contains(globals, "b777")) {
             var apEngaged = getprop("/instrumentation/afds/inputs/AP");
@@ -389,8 +301,8 @@
             adjustCessnaKap140(status, factor > 0 ? 1 : -1);
             return;
         }
-        if (is737YV()) {
-            adjust737(status, factor);
+        if (input_helpers.is737YV()) {
+            input_helpers.adjust737(status, factor);
             return;
         }
         if (input_helpers.isMD80()) {
@@ -411,7 +323,7 @@
 	};
 
 	# Install bindings before the adapter registers property listeners.
-	if (!is737YV() and !input_helpers.isMD80()) {
+	if (!input_helpers.is737YV() and !input_helpers.isMD80()) {
 		input_helpers.input_adapter_init(1);
 		foreach (var led; leds) {
 	#		var matchedName = matchName("saitek-multi", led);
@@ -531,12 +443,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("apSwitch"); } else { if (is737YV()) { toggle737Autopilot(); } else { if (isOctal()) { fcu.FCUController.AP1(); } elsif (isCessnaKap140()) { setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("apSwitch"); } else { if (input_helpers.is737YV()) { input_helpers.toggle737Autopilot(); } else { if (isOctal()) { fcu.FCUController.AP1(); } elsif (isCessnaKap140()) { setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { if (isCessnaKap140()) { setCessnaApButton(0); } elsif (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (isCessnaKap140()) { setCessnaApButton(0); } elsif (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -547,12 +459,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("hdgPull"); } else { if (is737YV()) { press737Mode("buttonHDG"); } else { if (isOctal()) { fcu.FCUController.HDGPull(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("hdgPull"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonHDG"); } else { if (isOctal()) { fcu.FCUController.HDGPull(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_hdg", "biased"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -563,12 +475,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("nav"); } else { if (is737YV()) { press737Mode("buttonLNAV"); } else { if (isOctal()) { fcu.FCUController.HDGPush(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("nav"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonLNAV"); } else { if (isOctal()) { fcu.FCUController.HDGPush(); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_nav", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_nav", "biased"); } } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (!isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_nav", "biased"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -581,12 +493,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("spdSel"); } else { if (is737YV()) { press737Mode("buttonSPD"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("spdSel"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonSPD"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -597,12 +509,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("altHold"); } else { if (is737YV()) { press737Mode("buttonALT"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_alt", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("altHold"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonALT"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_alt", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_alt", "biased"); } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_alt", "biased"); } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -617,12 +529,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("vertSpd"); } else { if (isOctal()) { fcu.FCUController.VSPull(); } elsif (is737YV()) { press737Mode("buttonVS"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("vertSpd"); } else { if (isOctal()) { fcu.FCUController.VSPull(); } elsif (input_helpers.is737YV()) { input_helpers.press737Mode("buttonVS"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_vs", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!isOctal() and !is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_vs", "biased"); } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!isOctal() and !input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_vs", "biased"); } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -633,12 +545,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("ils"); } else { if (is737YV()) { press737Mode("buttonAPPR"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_apr", "biased"); } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("ils"); } else { if (input_helpers.is737YV()) { input_helpers.press737Mode("buttonAPPR"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_apr", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_apr", "biased"); } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_apr", "biased"); } }</script>
 			</binding>
 		</mod-up> 
   </event>
@@ -649,12 +561,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (!input_helpers.isMD80()) { if (!is737YV()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_rev", "biased"); } }</script>
+			<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_rev", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_rev", "biased"); } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_rev", "biased"); } }</script>
 			</binding>
 		</mod-up>
   </event>
@@ -667,12 +579,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.setMD80Autothrottle(1); } else { if (is737YV()) { set737AutothrottleArm(1); } else { if (isOctal()) { setOctalAutothrust(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.setMD80Autothrottle(1); } else { if (input_helpers.is737YV()) { input_helpers.set737AutothrottleArm(1); } else { if (isOctal()) { setOctalAutothrust(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (input_helpers.isMD80()) { input_helpers.setMD80Autothrottle(0); } else { if (is737YV()) { set737AutothrottleArm(0); } else { if (isOctal()) { setOctalAutothrust(0); } else { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
+				<script>if (input_helpers.isMD80()) { input_helpers.setMD80Autothrottle(0); } else { if (input_helpers.is737YV()) { input_helpers.set737AutothrottleArm(0); } else { if (isOctal()) { setOctalAutothrust(0); } else { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_throttle", "toggle"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>
