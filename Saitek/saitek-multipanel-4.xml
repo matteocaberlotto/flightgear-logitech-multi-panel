@@ -36,107 +36,11 @@
    
 
 	
-    # Current C172P KAP140 follows the aircraft's lowercase property tree.
-    var kap140Path = "/autopilot/kap140/";
-    var cessnaAltitude = "/autopilot/internal/target-altitude";
-    var cessnaVerticalSpeed = "/autopilot/internal/target-climb-rate";
-    var cessnaHeading = "/autopilot/settings/heading-bug-deg";
-    var cessnaCourse = "/instrumentation/nav[0]/radials/selected-deg";
-
-    var isCessnaKap140 = func() {
-        return contains(globals, "c172p")
-            and getprop(kap140Path ~ "config/model") == 3
-            and getprop(kap140Path ~ "panel/state") != nil;
-    };
-
-    var cessnaCanSetVS = func() {
-        return getprop(kap140Path ~ "panel/state") == 6
-            and getprop(kap140Path ~ "settings/vertical-mode") == 1;
-    };
-
-    var getCessnaDisplay = func(status, line) {
-        var value = nil;
-        if (status == "ALT" or status == "VS") {
-            if (line == 0 and getprop(kap140Path ~ "panel/state") >= 5) {
-                value = getprop(cessnaAltitude);
-            } elsif (line == 1 and cessnaCanSetVS()) {
-                value = getprop(cessnaVerticalSpeed);
-            }
-        } elsif (line == 0 and status == "HDG") {
-            value = getprop(cessnaHeading);
-        } elsif (line == 0 and status == "CRS") {
-            value = getprop(cessnaCourse);
-        }
-        if (value == nil) { return input_helpers.ascii2saitek("     "); }
-        if (value < 0) {
-            return chr(254) ~ input_helpers.ascii2saitek(sprintf("%04.0f", -value));
-        }
-        if (status == "HDG" or status == "CRS") {
-            return input_helpers.ascii2saitek(sprintf("  %03.0f", value));
-        }
-        return input_helpers.ascii2saitek(sprintf("%5.0f", value));
-    };
-
-    var adjustCessnaKap140 = func(status, direction) {
-        var state = getprop(kap140Path ~ "panel/state");
-        if (status == "ALT" and state >= 5) {
-            var altitude = getprop(cessnaAltitude);
-            if (altitude == nil) { return; }
-            setprop(cessnaAltitude, math.clamp(altitude + 100 * direction, -1000, 35000));
-            if (state == 6 and getprop(kap140Path ~ "settings/vertical-arm") == 0) {
-                setprop(kap140Path ~ "settings/vertical-arm", 2);
-            }
-        } elsif (status == "VS" and cessnaCanSetVS()) {
-            var vs = getprop(cessnaVerticalSpeed);
-            if (vs == nil) { return; }
-            var adjusted = math.clamp(vs + 100 * direction, -2000, 2000);
-            setprop(cessnaVerticalSpeed, adjusted);
-            setprop(kap140Path ~ "panel/fpm-old", adjusted);
-            setprop(kap140Path ~ "panel/fpm-timer", getprop("/sim/time/elapsed-sec"));
-        } elsif (status == "HDG" or status == "CRS") {
-            var path = status == "HDG" ? cessnaHeading : cessnaCourse;
-            var angle = getprop(path);
-            if (angle == nil and status == "HDG") {
-                angle = getprop("/orientation/heading-magnetic-deg");
-            }
-            if (angle == nil) { return; }
-            angle = math.round(angle) + direction;
-            if (angle >= 360) { angle -= 360; }
-            if (angle < 0) { angle += 360; }
-            setprop(path, angle);
-        }
-    };
-
-    var setCessnaApButton = func(pressed) {
-        var button = kap140Path ~ "panel/button-ap";
-        if (!pressed) { setprop(button, 0); return; }
-        var state = getprop(kap140Path ~ "panel/state");
-        if (state < 5 or getprop(kap140Path ~ "roll-axis-fail")
-            or getprop(kap140Path ~ "pitch-axis-fail")) { return; }
-        setprop(kap140Path ~ "panel/state-old", state);
-        var rate = getprop("/autopilot/internal/vert-speed-fpm");
-        if (rate != nil) { setprop(cessnaVerticalSpeed, rate); }
-        setprop(button, getprop("/sim/time/elapsed-sec"));
-    };
-
-    var getCessnaLEDs = func() {
-        if (getprop(kap140Path ~ "panel/state") != 6) { return 0; }
-        var lateral = getprop(kap140Path ~ "settings/lateral-mode");
-        var armed = getprop(kap140Path ~ "settings/lateral-arm");
-        var vertical = getprop(kap140Path ~ "settings/vertical-mode");
-        return 1 + (lateral == 2 ? 2 : 0)
-            + ((lateral == 3 or armed == 3) ? 4 : 0)
-            + (vertical == 2 ? 16 : 0)
-            + (vertical == 1 ? 32 : 0)
-            + ((lateral == 4 or armed == 4) ? 64 : 0)
-            + ((lateral == 5 or armed == 5) ? 128 : 0);
-    };
-
     var getSelectorStatus = func() { selectorNode.getValue() };
 
     var setSelectorStatus = func(status) {
 		selectorNode.setValue(status);
-		if (input_helpers.isOctalMode(status) or isCessnaKap140() or input_helpers.is737YV() or input_helpers.isMD80()) { return; }
+		if (input_helpers.isOctalMode(status) or input_helpers.isCessnaKap140() or input_helpers.is737YV() or input_helpers.isMD80()) { return; }
 		if (! contains(sel2name, status) ) { print ("WARNING: Unkown status of selector knob: " ~ debug.string(status)); return; }
 		var propPath = input_helpers.watchMatchName(
 								 inputDeviceName: "saitek-multi",
@@ -171,7 +75,7 @@
 		var getDisplayBytes = func(line) {
             var status = getSelectorStatus();
             if (input_helpers.isOctalMode(status)) { return input_helpers.getOctalDisplay(status, line); }
-            if (isCessnaKap140()) { return getCessnaDisplay(status, line); }
+            if (input_helpers.isCessnaKap140()) { return input_helpers.getCessnaDisplay(status, line); }
             if (input_helpers.is737YV()) { return input_helpers.get737Display(status, line); }
             if (input_helpers.isMD80()) { return input_helpers.getMD80Display(status, line); }
 			var val = getprop(basePath ~ "disp/disp", line);
@@ -187,7 +91,7 @@
 		var line2bytes = getDisplayBytes(1);
 
         if (input_helpers.isOctal()) { ledByte = input_helpers.getOctalLEDs(); }
-        elsif (isCessnaKap140()) { ledByte = getCessnaLEDs(); }
+        elsif (input_helpers.isCessnaKap140()) { ledByte = input_helpers.getCessnaLEDs(); }
         elsif (input_helpers.is737YV()) { ledByte = input_helpers.get737LEDs(); }
         elsif (input_helpers.isMD80()) { ledByte = input_helpers.getMD80LEDs(); }
         elsif (contains(globals, "b777")) {
@@ -215,8 +119,8 @@
             input_helpers.adjustOctal(status, factor);
             return;
         }
-        if (isCessnaKap140()) {
-            adjustCessnaKap140(status, factor > 0 ? 1 : -1);
+        if (input_helpers.isCessnaKap140()) {
+            input_helpers.adjustCessnaKap140(status, factor > 0 ? 1 : -1);
             return;
         }
         if (input_helpers.is737YV()) {
@@ -361,12 +265,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("apSwitch"); } else { if (input_helpers.is737YV()) { input_helpers.toggle737Autopilot(); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalAp(); } elsif (isCessnaKap140()) { setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
+			<script>if (input_helpers.isMD80()) { input_helpers.pressMD80Mode("apSwitch"); } else { if (input_helpers.is737YV()) { input_helpers.toggle737Autopilot(); } else { if (input_helpers.isOctal()) { input_helpers.pressOctalAp(); } elsif (input_helpers.isCessnaKap140()) { input_helpers.setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (isCessnaKap140()) { setCessnaApButton(0); } elsif (!input_helpers.isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (input_helpers.isCessnaKap140()) { input_helpers.setCessnaApButton(0); } elsif (!input_helpers.isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>
