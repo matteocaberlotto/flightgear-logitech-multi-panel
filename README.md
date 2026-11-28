@@ -1,6 +1,15 @@
 # flightgear-saitek
 
 This is a fork of the original **great** project to make the Logitech branded version work on A320 and 777 airliners.
+
+Currently tested on Windows 11 and 2024.1 version and almost 90% of the features are working on following aircrafts:
+
+- A320 by Octal450
+- 777 official (from default hangar)
+- 777 by Franck VMD
+- Cessna 172P (default aitcraft)
+- 737-800YV
+
 Following original README from original author (with many thanks!).
 
 flightgear-saitek is a project for the open source flight simulator FlightGear.
