@@ -108,11 +108,11 @@ var nameDeviations = {
 				}
 			}
 		},
-		# Boeing 777
+		# Boeing 757, 767 and 777 AFDS
 		"ap/led_ap": {
 			"ap/btn_hdg": "ap/btn_hdg_sel",
-			"ap/btn_ias": "ap/btn_flch",
-			"ap/led_ias": "ap/led_flch"
+			"ap/btn_ias": func() { return isBoeing757Or767() ? "ap/btn_spd" : "ap/btn_flch"; },
+			"ap/led_ias": func() { return isBoeing757Or767() ? "ap/led_spd" : "ap/led_flch"; }
 		}
 	},
 	"saitek-radio": {

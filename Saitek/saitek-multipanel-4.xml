@@ -92,7 +92,7 @@
 		var line2bytes = getDisplayBytes(1);
 
         if (feedback != nil) { ledByte = feedback.leds(); }
-        elsif (contains(globals, "b777")) {
+        elsif (contains(globals, "b777") or input_helpers.isBoeing757Or767()) {
             var apEngaged = getprop("/instrumentation/afds/inputs/AP");
             if (apEngaged != nil) {
                 # The AP LED is bit 0. Keep the other LEDs from the adapter.
@@ -478,6 +478,7 @@
 		<report-type>feature</report-type>
 		<watch>/instrumentation/altimeter/setting-inhg</watch>
 		<watch>/input/saitek-multi/leds/ap/led_ap</watch>
+		<watch>/instrumentation/afds/inputs/AP</watch>
 		<watch>/instrumentation/afds/inputs/AP</watch>
 		<watch>/input/saitek-multi/leds/ap/led_hdg</watch>
 		<watch>/input/saitek-multi/leds/ap/led_nav</watch>

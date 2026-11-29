@@ -8,12 +8,15 @@
 # whereas the display and adjustments are expected to work 
 # also in other aircrafts.
 
-var usesMcpAltitudeDisplay = func() {
+var isBoeing757Or767 = func() {
 	return contains(globals, "Boeing757") or contains(globals, "b767");
 };
 
+var afdsSpeedMode = "/instrumentation/afds/ap-modes/speed-mode";
+var afdsPitchMode = "/instrumentation/afds/ap-modes/pitch-mode";
+
 var afdsAltitudeProperty = func() {
-	if (usesMcpAltitudeDisplay()) {
+	if (isBoeing757Or767()) {
 		return "/autopilot/settings/alt-display-ft";
 	}
 	return "/autopilot/settings/counter-set-altitude-ft";
@@ -24,7 +27,7 @@ var adjustAfdsAltitude = func(direction) {
 	var altitude = getprop(path);
 	if (altitude == nil) { return 0; }
 	altitude += 100 * direction;
-	if (usesMcpAltitudeDisplay()) {
+	if (isBoeing757Or767()) {
 		altitude = math.clamp(altitude, 0, 50000);
 	}
 	setprop(path, altitude);
@@ -71,13 +74,19 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 			"ap/led_hdg":       {propGetter: func() {return ["/instrumentation/afds/ap-modes/roll-mode" ]; }, getValue: func() { var rollmode = getprop("/instrumentation/afds/ap-modes/roll-mode");return ( (rollmode == "HDG HOLD") or (rollmode == "HDG SEL")); } }, # see 777-autopilot.xml
 			"ap/led_nav":       {propGetter: func() {return ["/instrumentation/afds/ap-modes/roll-mode" , "/instrumentation/afds/ap-modes/roll-mode-arm" ]; }, getValue: func() { var rollmode  = getprop("/instrumentation/afds/ap-modes/roll-mode" );return ( (rollmode  == "LNAV") or  (getprop("/instrumentation/afds/ap-modes/roll-mode-arm") == "LNAV") ); } }, # see Models/ap-panel.xml and 777-autopilot.xml
 			"ap/led_ias":       ["/instrumentation/afds/inputs/ias-mach-selected"],
+			"ap/led_spd": {
+				propGetter: func() { return [afdsSpeedMode, afdsPitchMode]; },
+				getValue: func() {
+					return getprop(afdsSpeedMode) == "SPD" or getprop(afdsPitchMode) == "SPD";
+				}
+			},
 			"ap/led_alt": {
 				propGetter: func() {
 					return ["/instrumentation/afds/ap-modes/pitch-mode", "/instrumentation/afds/ap-modes/speed-mode"];
 				},
 				getValue: func() {
 					var pitchMode = getprop("/instrumentation/afds/ap-modes/pitch-mode");
-					if (usesMcpAltitudeDisplay()) { return pitchMode == "ALT"; }
+					if (isBoeing757Or767()) { return pitchMode == "ALT"; }
 					return pitchMode == "ALT" and getprop("/instrumentation/afds/ap-modes/speed-mode") != "";
 				}
 			},
@@ -137,6 +146,18 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 			"ap/btn_flch":   { btnType: "biased", press: func() {b777.afds.input(mode: 1, btn: 8);  return 1;}, release: func() {return 1;} }, # Flight level change
 			# other
 			"ap/btn_apr":    { btnType: "biased", press: func() {b777.afds.input(mode: 3, btn: 1);  return 1;}, release: func() {return 1;} }, # 3: LOC/GS btns, 1: APPR btn
+			"ap/btn_spd": {
+				btnType: "biased",
+				press: func() {
+					if (contains(globals, "Boeing757")) {
+						Boeing757.afds.input(2, 5);
+					} elsif (contains(globals, "b767")) {
+						b767.afds.input(2, 5);
+					}
+					return 1;
+				},
+				release: func() { return 1; }
+			},
 			"ap/btn_ias":    { btnType: "biased", press: func(num) {propertyToggle("/instrumentation/afds/inputs/ias-mach-selected"   ); return 1;}, release: func() {return 1;} }, # change between mach and knots speed gauge
 
 			# adjust numbers
