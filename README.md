@@ -20,6 +20,12 @@ in 100 ft/min steps when VS is active. HDG and CRS adjust the heading bug and NA
 course. The IAS button and LED represent KAP140 altitude arming. Leave the
 autothrottle switch unused on this aircraft.
 
+The [Airbus A330](https://github.com/JMaverick16/Airbus_A330) profile covers
+the civil A330-200, A330-200F and A330-300 variants. It uses the cockpit FCU
+commands for AP1, HDG, NAV, IAS (selected/managed speed), ALT (selected climb
+or descent), VS and APR. The autothrottle switch controls A/THR. The encoder
+follows the FCU altitude increment selector, and CRS and REV are unused.
+
 Following original README from original author (with many thanks!).
 
 flightgear-saitek is a project for the open source flight simulator FlightGear.

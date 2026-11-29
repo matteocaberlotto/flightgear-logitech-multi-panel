@@ -40,7 +40,7 @@
 
     var setSelectorStatus = func(status) {
 		selectorNode.setValue(status);
-		if (input_helpers.isOctalMode(status) or input_helpers.isCessnaKap140() or input_helpers.is737YV() or input_helpers.isMD80() or input_helpers.isMD11()) { return; }
+		if (input_helpers.isOctalMode(status) or input_helpers.isA330() or input_helpers.isCessnaKap140() or input_helpers.is737YV() or input_helpers.isMD80() or input_helpers.isMD11()) { return; }
 		if (! contains(sel2name, status) ) { print ("WARNING: Unkown status of selector knob: " ~ debug.string(status)); return; }
 		var propPath = input_helpers.watchMatchName(
 								 inputDeviceName: "saitek-multi",
@@ -113,7 +113,7 @@
 
 	var adjustAp = func(factor) {
         var status = getSelectorStatus();
-        if (input_helpers.isOctalMode(status)) {
+        if (input_helpers.isOctalMode(status) or input_helpers.isA330()) {
             input_helpers.buttonPressedMatchName("saitek-multi", "ap/adjust", "biased", 0,
                 {status: status, direction: factor});
             return;
@@ -148,7 +148,7 @@
 
 	# Install bindings before the adapter registers property listeners.
 	input_helpers.input_adapter_init(1);
-	if (!input_helpers.is737YV() and !input_helpers.isMD80() and !input_helpers.isMD11() and !input_helpers.isCessnaKap140()) {
+	if (!input_helpers.is737YV() and !input_helpers.isMD80() and !input_helpers.isMD11() and !input_helpers.isA330() and !input_helpers.isCessnaKap140()) {
 		foreach (var led; leds) {
 	#		var matchedName = matchName("saitek-multi", led);
 			var propPath = input_helpers.watchMatchName(
@@ -385,12 +385,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (!input_helpers.isMD80() and !input_helpers.isMD11()) { if (!input_helpers.is737YV()) { input_helpers.buttonPressedMatchName("saitek-multi", (input_helpers.isCessnaKap140() ? "kap140-current/btn_rev" : "ap/btn_rev"), "biased"); } }</script>
+			<script>if (!input_helpers.isMD80() and !input_helpers.isMD11() and !input_helpers.isA330()) { if (!input_helpers.is737YV()) { input_helpers.buttonPressedMatchName("saitek-multi", (input_helpers.isCessnaKap140() ? "kap140-current/btn_rev" : "ap/btn_rev"), "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80() and !input_helpers.isMD11()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", (input_helpers.isCessnaKap140() ? "kap140-current/btn_rev" : "ap/btn_rev"), "biased"); } }</script>
+				<script>if (!input_helpers.isMD80() and !input_helpers.isMD11() and !input_helpers.isA330()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", (input_helpers.isCessnaKap140() ? "kap140-current/btn_rev" : "ap/btn_rev"), "biased"); } }</script>
 			</binding>
 		</mod-up>
   </event>
