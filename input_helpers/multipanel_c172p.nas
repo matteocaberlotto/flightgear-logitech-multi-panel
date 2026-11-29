@@ -81,6 +81,62 @@ var setCessnaApButton = func(pressed) {
     setprop(button, getprop("/sim/time/elapsed-sec"));
 };
 
+# Reproduce the operational mode changes of the C172P cockpit XML.
+var setCessnaModeButton = func(mode, pressed) {
+    var button = kap140Path ~ "panel/button-" ~ (mode == "vs" ? "alt" : mode);
+    if (!pressed) { setprop(button, 0); return; }
+    if (getprop(kap140Path ~ "panel/state") != 6) { return; }
+    var settings = kap140Path ~ "settings/";
+    var panel = kap140Path ~ "panel/";
+    var now = getprop("/sim/time/elapsed-sec");
+    var vertical = getprop(settings ~ "vertical-mode");
+    if (mode == "alt" and vertical != 1) { return; }
+    if (mode == "vs" and vertical != 2) { return; }
+    if (mode == "alt") {
+        var pressure = getprop("/systems/static-pressure-inhg-selected");
+        if (pressure == nil or pressure <= 0) { return; }
+        setprop(button, now);
+        setprop(settings ~ "vertical-mode", 2);
+        setprop(panel ~ "gs-timer", 0);
+        setprop("/autopilot/internal/target-pressure", pressure);
+        return;
+    } elsif (mode == "vs") {
+        setprop(button, now);
+        setprop(settings ~ "vertical-mode", 1);
+        setprop(panel ~ "gs-timer", 0);
+        setprop("/autopilot/internal/target-pressure", 0);
+        return;
+    }
+    setprop(button, now);
+    var lateral = getprop(settings ~ "lateral-mode");
+    var armed = getprop(settings ~ "lateral-arm");
+    var fromHdg = getprop(settings ~ "from-hdg");
+    if (mode == "hdg") {
+        if (lateral == 2 and armed < 3) { lateral = 1; }
+        elsif (lateral == 1 and armed < 3) { lateral = 2; }
+        elsif (lateral > 2 and lateral < 6) { lateral = fromHdg ? 2 : 1; }
+        setprop(settings ~ "lateral-mode", lateral);
+        if (lateral < 3) { setprop(settings ~ "from-hdg", 0); }
+        setprop(settings ~ "lateral-arm", 0);
+        setprop("/autopilot/internal/target-roll-deg", 0);
+        setprop("/autopilot/internal/target-intercept-angle", 0);
+        setprop(panel ~ "hdg-timer", 0);
+    } else {
+        var target = mode == "nav" ? 3 : (mode == "apr" ? 4 : 5);
+        if (lateral != target) {
+            armed = armed == target ? 0 : target;
+            setprop(settings ~ "lateral-arm", armed);
+        }
+        if (!getprop(kap140Path ~ "config/hsi-installed")) {
+            if (armed == target and lateral == 2) { setprop(settings ~ "from-hdg", 1); }
+            elsif (armed == 0) { setprop(settings ~ "from-hdg", 0); }
+            if (armed == target) { setprop(panel ~ "hdg-timer", now); }
+        }
+        if (armed == 0) { setprop(panel ~ "hdg-timer", 0); }
+    }
+    setprop(panel ~ "nav-timer", 0);
+};
+
 var getCessnaLEDs = func() {
     if (getprop(kap140Path ~ "panel/state") != 6) { return 0; }
     var lateral = getprop(kap140Path ~ "settings/lateral-mode");
