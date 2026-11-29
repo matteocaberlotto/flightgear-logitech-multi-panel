@@ -59,6 +59,7 @@
 	};
 
 	var updateSaitekMultiPanel = func() {
+        var feedback = input_helpers.getMultiPanelFeedback();
 		# make the LED Byte
 		var ledByte = 0;
 		currBit = 1;
@@ -77,7 +78,7 @@
             if (input_helpers.isOctalMode(status)) { return input_helpers.getOctalDisplay(status, line); }
             if (input_helpers.isCessnaKap140()) { return input_helpers.getCessnaDisplay(status, line); }
             if (input_helpers.is737YV()) { return input_helpers.get737Display(status, line); }
-            if (input_helpers.isMD80()) { return input_helpers.getMD80Display(status, line); }
+            if (feedback != nil) { return feedback.display(status, line); }
 			var val = getprop(basePath ~ "disp/disp", line);
 			if ( (val == input_helpers.nilValue) or (val == nil) ) { val = "     "; }
 #			print("getDisplayBytes----------");
@@ -93,7 +94,7 @@
         if (input_helpers.isOctal()) { ledByte = input_helpers.getOctalLEDs(); }
         elsif (input_helpers.isCessnaKap140()) { ledByte = input_helpers.getCessnaLEDs(); }
         elsif (input_helpers.is737YV()) { ledByte = input_helpers.get737LEDs(); }
-        elsif (input_helpers.isMD80()) { ledByte = input_helpers.getMD80LEDs(); }
+        elsif (feedback != nil) { ledByte = feedback.leds(); }
         elsif (contains(globals, "b777")) {
             var apEngaged = getprop("/instrumentation/afds/inputs/AP");
             if (apEngaged != nil) {

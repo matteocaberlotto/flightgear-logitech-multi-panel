@@ -156,6 +156,14 @@ var getInstalledInstrumentName = func(instrumentType_) {
 };
 
 
+# Optional feedback for instruments that already format the Multi Panel report.
+var getMultiPanelFeedback = func() {
+	var instrument = installedInstruments["ap"];
+	if (instrument == nil) { return nil; }
+	return getMember([instrument, "multiPanelFeedback"], instrumentsProps);
+};
+
+
 # Returns the best suitable annunciator/display/button name of the installed instrument
 # for a given LED/display of a specific input device.
 var matchName = func(inputdevice, name) {

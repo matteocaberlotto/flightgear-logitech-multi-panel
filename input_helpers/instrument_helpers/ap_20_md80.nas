@@ -1,8 +1,12 @@
-# FGCP button actions exposed through the input adapter.
+# FGCP controls and Multi Panel feedback exposed through the input adapter.
 var instr_ap_md80 = {
     "ap/md80": {
         existenceTester: func() { return isMD80(); },
         functions: {"ap": 20},
+        multiPanelFeedback: {
+            display: func(status, line) { return getMD80Display(status, line); },
+            leds: func() { return getMD80LEDs(); }
+        },
         actions: {
             "ap/fgcp_adjust": {
                 btnType: "biased",
