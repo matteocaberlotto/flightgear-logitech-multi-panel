@@ -317,12 +317,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_ias", "biased");</script>
+			<script>input_helpers.buttonPressedMatchName("saitek-multi", (input_helpers.isC182SKap140() ? "kap140-current/btn_arm" : "ap/btn_ias"), "biased");</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_ias", "biased"); } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { input_helpers.buttonReleasedMatchName("saitek-multi", (input_helpers.isC182SKap140() ? "kap140-current/btn_arm" : "ap/btn_ias"), "biased"); } }</script>
 			</binding>
 		</mod-up> 
 	</event>
@@ -526,6 +526,7 @@
 		<watch>/autopilot/kap140/settings/lateral-mode</watch>
 		<watch>/autopilot/kap140/settings/lateral-arm</watch>
 		<watch>/autopilot/kap140/settings/vertical-mode</watch>
+		<watch>/autopilot/kap140/settings/vertical-arm</watch>
 		<watch>/autopilot/internal/target-altitude</watch>
 		<watch>/autopilot/internal/target-climb-rate</watch>
 		<watch>/autopilot/settings/heading-bug-deg</watch>

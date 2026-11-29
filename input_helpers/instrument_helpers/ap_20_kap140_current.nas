@@ -1,6 +1,6 @@
-# The current C172P KAP140 uses a separate route for the AP and mode pushbuttons and encoder.
+# Separate Multi Panel routing for the C172P and C182S KAP140.
 var instr_ap_kap140_current = {
-    "kap140-current/c172p": {
+    "kap140-current/cessna": {
         existenceTester: func() { return isCessnaKap140(); },
         functions: {"kap140-current": 0},
         multiPanelFeedback: {
@@ -26,6 +26,11 @@ var instr_ap_kap140_current = {
                 btnType: "biased",
                 press: func(num, param) { setCessnaModeButton("nav", 1); },
                 release: func(num, param) { setCessnaModeButton("nav", 0); }
+            },
+            "kap140-current/btn_arm": {
+                btnType: "biased",
+                press: func(num, param) { setCessnaModeButton("arm", 1); },
+                release: func(num, param) { setCessnaModeButton("arm", 0); }
             },
             "kap140-current/btn_alt": {
                 btnType: "biased",

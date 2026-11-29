@@ -13,6 +13,12 @@ Currently tested on Windows 11 and 2024.1 version and almost 90% of the features
 - 757-300 (by same authors as 757 plus others)
 - MD-11 by Octal450
 
+The [Cessna 182S](https://github.com/HHS81/c182s) also has a Multi Panel profile.
+ALT adjusts the preselected altitude in 100 ft steps. VS adjusts the climb rate
+in 100 ft/min steps when VS is active. HDG and CRS adjust the heading bug and NAV1
+course. The IAS button and LED represent KAP140 altitude arming. Leave the
+autothrottle switch unused on this aircraft.
+
 Following original README from original author (with many thanks!).
 
 flightgear-saitek is a project for the open source flight simulator FlightGear.

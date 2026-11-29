@@ -10,7 +10,7 @@
 
 var nameDeviations = {
 	"saitek-multi": {
-		"kap140-current/c172p": {
+		"kap140-current/cessna": {
 			"kap140-current/adjust": "kap140-current/encoder",
 			"kap140-current/btn_on_off": "kap140-current/btn_ap"
 		},
