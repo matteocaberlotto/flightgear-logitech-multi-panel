@@ -8,7 +8,9 @@ Currently tested on Windows 11 and 2024.1 version and almost 90% of the features
 - 777 official (from default hangar)
 - 777 by Franck VMD
 - Cessna 172P (default aitcraft)
-- 737-800YV
+- 737-800YV (YV3399)
+- 757-200 (by Juuso Tapaninen and John Williams)
+- 757-300 (by same authors as 757 plus others)
 
 Following original README from original author (with many thanks!).
 
