@@ -1,8 +1,12 @@
-# 737-800YV MCP button actions exposed through the input adapter.
+# 737-800YV MCP controls and Multi Panel feedback exposed through the input adapter.
 var instr_ap_737yv = {
     "ap/737yv": {
         existenceTester: func() { return is737YV(); },
         functions: {"ap": 21},
+        multiPanelFeedback: {
+            display: func(status, line) { return get737Display(status, line); },
+            leds: func() { return get737LEDs(); }
+        },
         actions: {
             "ap/mcp_adjust": {
                 btnType: "biased",
