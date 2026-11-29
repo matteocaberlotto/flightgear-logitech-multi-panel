@@ -124,7 +124,8 @@
             return;
         }
         if (input_helpers.is737YV()) {
-            input_helpers.adjust737(status, factor);
+            input_helpers.buttonPressedMatchName("saitek-multi", "ap/adjust", "biased", 0,
+                {status: status, direction: factor});
             return;
         }
         if (input_helpers.isMD80()) {

@@ -21,6 +21,7 @@ var nameDeviations = {
 			"ap/btn_throttle": "ap/fcu_athr"
 		},
 		"ap/737yv": {
+			"ap/adjust": "ap/mcp_adjust",
 			"ap/btn_on_off": "ap/mcp_cmd",
 			"ap/btn_hdg": "ap/mcp_hdg",
 			"ap/btn_nav": "ap/mcp_lnav",

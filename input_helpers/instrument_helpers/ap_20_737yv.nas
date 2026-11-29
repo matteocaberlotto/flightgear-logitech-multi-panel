@@ -4,6 +4,10 @@ var instr_ap_737yv = {
         existenceTester: func() { return is737YV(); },
         functions: {"ap": 21},
         actions: {
+            "ap/mcp_adjust": {
+                btnType: "biased",
+                press: func(num, param) { adjust737(param.status, param.direction); }
+            },
             "ap/mcp_cmd": {btnType: "biased", press: func(num, param) { toggle737Autopilot(); }},
             "ap/mcp_hdg": {btnType: "biased", press: func(num, param) { press737Mode("buttonHDG"); }},
             "ap/mcp_lnav": {btnType: "biased", press: func(num, param) { press737Mode("buttonLNAV"); }},
