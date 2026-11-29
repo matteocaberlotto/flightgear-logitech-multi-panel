@@ -3,9 +3,29 @@
 # (Automatic Flight and Director System) in the Boeing 777
 # It is processed by input_adapter.nas
 # Note: At the moment, most push buttons work only on  the 777
-# (because b777.afds.xxxx is used)
+# (because b777.afds.xxxx is used). The 757 shares the AFDS profile
+# and uses its own MCP altitude selector and ALT HOLD command.
 # whereas the display and adjustments are expected to work 
 # also in other aircrafts.
+
+var afdsAltitudeProperty = func() {
+	if (contains(globals, "Boeing757")) {
+		return "/autopilot/settings/alt-display-ft";
+	}
+	return "/autopilot/settings/counter-set-altitude-ft";
+};
+
+var adjustAfdsAltitude = func(direction) {
+	var path = afdsAltitudeProperty();
+	var altitude = getprop(path);
+	if (altitude == nil) { return 0; }
+	altitude += 100 * direction;
+	if (contains(globals, "Boeing757")) {
+		altitude = math.clamp(altitude, 0, 50000);
+	}
+	setprop(path, altitude);
+	return 1;
+};
 
 var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 	"ap/led_ap": { # see Aitcraft/777/Nasal/AFDS.nas
@@ -47,13 +67,22 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 			"ap/led_hdg":       {propGetter: func() {return ["/instrumentation/afds/ap-modes/roll-mode" ]; }, getValue: func() { var rollmode = getprop("/instrumentation/afds/ap-modes/roll-mode");return ( (rollmode == "HDG HOLD") or (rollmode == "HDG SEL")); } }, # see 777-autopilot.xml
 			"ap/led_nav":       {propGetter: func() {return ["/instrumentation/afds/ap-modes/roll-mode" , "/instrumentation/afds/ap-modes/roll-mode-arm" ]; }, getValue: func() { var rollmode  = getprop("/instrumentation/afds/ap-modes/roll-mode" );return ( (rollmode  == "LNAV") or  (getprop("/instrumentation/afds/ap-modes/roll-mode-arm") == "LNAV") ); } }, # see Models/ap-panel.xml and 777-autopilot.xml
 			"ap/led_ias":       ["/instrumentation/afds/inputs/ias-mach-selected"],
-			"ap/led_alt":       {propGetter: func() {return ["/instrumentation/afds/ap-modes/pitch-mode", "/instrumentation/afds/ap-modes/speed-mode"];     }, getValue: func() { var pitchmode = getprop("/instrumentation/afds/ap-modes/pitch-mode");return ( (pitchmode == "ALT" ) and (getprop("/instrumentation/afds/ap-modes/speed-mode"   ) != ""    ) ); } }, # see Models/ap-panel.xml and 777-autopilot.xml
+			"ap/led_alt": {
+				propGetter: func() {
+					return ["/instrumentation/afds/ap-modes/pitch-mode", "/instrumentation/afds/ap-modes/speed-mode"];
+				},
+				getValue: func() {
+					var pitchMode = getprop("/instrumentation/afds/ap-modes/pitch-mode");
+					if (contains(globals, "Boeing757")) { return pitchMode == "ALT"; }
+					return pitchMode == "ALT" and getprop("/instrumentation/afds/ap-modes/speed-mode") != "";
+				}
+			},
 			"ap/led_vs" :       {propGetter: func() {return ["/instrumentation/afds/ap-modes/pitch-mode"];     }, getValue: func() { var pitchmode = getprop("/instrumentation/afds/ap-modes/pitch-mode");return ( (pitchmode == "V/S" ) or  (pitchmode == "FPA") ); } }, # see Models/ap-panel.xml and 777-autopilot.xml
 			"ap/led_apr":       {propGetter: func() {return ["/instrumentation/afds/ap-modes/pitch-mode", "/instrumentation/afds/inputs/gs-armed"];         }, getValue: func() { var pitchmode = getprop("/instrumentation/afds/ap-modes/pitch-mode");return ( (pitchmode == "G/S" ) or  (getprop("/instrumentation/afds/inputs/gs-armed"       ) != 0     ) ); } }, # see Models/ap-panel.xml and 777-autopilot.xml
 			"ap/led_flch":      {propGetter: func() {return ["/instrumentation/afds/ap-modes/pitch-mode"];         }, getValue: func() { var pitchmode = getprop("/instrumentation/afds/ap-modes/pitch-mode");return ( (pitchmode == "FLCH SPD" ) or  (getprop("/instrumentation/afds/inputs/gs-armed"       ) != 0     ) ); } }, # see Models/ap-panel.xml and 777-autopilot.xml
 # 		
 			# numbers
-			"ap/target_alt_ft" :    {propGetter: func() {return ["/autopilot/settings/counter-set-altitude-ft"];}, formatGetter: func(num) {return "R%5i";} },
+			"ap/target_alt_ft" :    {propGetter: func() {return [afdsAltitudeProperty()];}, formatGetter: func(num) {return "R%5i";} },
 			"ap/target_ias":        {
 				propGetter: func() {
 					if (getprop("/instrumentation/afds/inputs/ias-mach-selected") ) { return ["/autopilot/settings/target-speed-mach", "/instrumentation/afds/inputs/ias-mach-selected"]; }
@@ -86,7 +115,18 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 			"ap/btn_hdg_hold":   { btnType: "biased", press: func() {b777.afds.input(0,2); return 1;}, release: func() {return 1;} }, # Select Heading (HDG HOLD)
 			"ap/btn_nav":        { btnType: "biased", press: func() {b777.afds.input(mode: 0, btn: 3);  return 1;}, release: func() {return 1;} }, #0: lateral btns, 3: LNAV btn
 			# vertical
-			"ap/btn_alt":    { btnType: "biased", press: func() {b777.afds.input(mode: 1, btn: 1);  return 1;}, release: func() {return 1;} },
+			"ap/btn_alt": {
+				btnType: "biased",
+				press: func() {
+					if (contains(globals, "Boeing757")) {
+						Boeing757.afds.input(1, 1);
+					} else {
+						b777.afds.input(mode: 1, btn: 1);
+					}
+					return 1;
+				},
+				release: func() { return 1; }
+			},
 			"ap/btn_vs":     { btnType: "biased", press: func() {b777.afds.input(mode: 1, btn: 2);  return 1;}, release: func() {return 1;} },
 			"ap/btn_flch":   { btnType: "biased", press: func() {b777.afds.input(mode: 1, btn: 8);  return 1;}, release: func() {return 1;} }, # Flight level change
 			# other
@@ -120,8 +160,8 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 					return 1;
 				}, release: func() {return 1;} 
 			},
-			"ap/btn_alt-up":     { btnType: "biased", press: func() { setprop("/autopilot/settings/counter-set-altitude-ft", getprop("/autopilot/settings/counter-set-altitude-ft") + 100);	return 1;}, release: func() {return 1;} },
-			"ap/btn_alt-down":   { btnType: "biased", press: func() { setprop("/autopilot/settings/counter-set-altitude-ft", getprop("/autopilot/settings/counter-set-altitude-ft") - 100);	return 1;}, release: func() {return 1;} }
+			"ap/btn_alt-up": { btnType: "biased", press: func() { return adjustAfdsAltitude(1); }, release: func() {return 1;} },
+			"ap/btn_alt-down": { btnType: "biased", press: func() { return adjustAfdsAltitude(-1); }, release: func() {return 1;} }
 		}
 	}
 };
