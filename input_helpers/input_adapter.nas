@@ -218,7 +218,7 @@ print("getInstrumentPropForName, instrument: " ~ debug.string(instrument));
 print("getInstrumentPropForName, ret: " ~ debug.string(ret));
 	if ( (ret == nil) or (ret =="") ) {
 		if (prop != "watcher" ) # watcher is optional, do not issue an ERROR
-			{print("ERROR:  input_adapter: getInstrumentPropForName: stanard name or member not found: >" ~ debug.string(name) ~ "<, for instrument: >" ~ debug.string(instrument) ~ "<, looking for member: " ~ debug.string(prop));}
+			{print("ERROR:  input_adapter: getInstrumentPropForName: standard name or member not found: >" ~ debug.string(name) ~ "<, for instrument: >" ~ debug.string(instrument) ~ "<, looking for member: " ~ debug.string(prop));}
 	}
 print("getInstrumentPropForName, ret2: " ~ debug.string(ret));
 	return ret;
