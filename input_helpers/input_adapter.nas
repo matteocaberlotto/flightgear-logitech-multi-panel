@@ -138,6 +138,12 @@ var getInstalledInstrumentName = func(instrumentType_) {
 		print(substr("abcyyyyyyyyyyyyyyyyyyyyyyyy", 1));
 		return "";
 	}
+	# The Octal FCU can become ready after the input device has opened.
+	if (instrumentType == "ap" and installedInstruments["ap"] != "ap/octal"
+		and installedInstruments["ap"] != "ap/md80" and installedInstruments["ap"] != "ap/737yv"
+		and isOctal()) {
+		installedInstruments["ap"] = getInstalledInstrument("ap");
+	}
 	ret = installedInstruments[instrumentType];
 	if (ret == nil) {
 		print("Warning: getInstalledInstrumentName: no known instrument found for instrumentType: >" ~ debug.string(instrumentType) ~ "<");

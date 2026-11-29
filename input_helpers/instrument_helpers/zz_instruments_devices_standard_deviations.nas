@@ -10,6 +10,13 @@
 
 var nameDeviations = {
 	"saitek-multi": {
+		"ap/octal": {
+			"ap/btn_on_off": "ap/fcu_ap1",
+			"ap/btn_hdg": "ap/fcu_hdg_pull",
+			"ap/btn_nav": "ap/fcu_hdg_push",
+			"ap/btn_vs": "ap/fcu_vs_pull",
+			"ap/btn_throttle": "ap/fcu_athr"
+		},
 		"ap/737yv": {
 			"ap/btn_on_off": "ap/mcp_cmd",
 			"ap/btn_hdg": "ap/mcp_hdg",

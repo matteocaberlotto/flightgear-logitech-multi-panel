@@ -17,6 +17,7 @@ var instrumentsProps = {
 		instr_ap_generic,
 		instr_ap_md80,
 		instr_ap_737yv,
+		instr_ap_octal,
 		instr_hdg_ind_generic,
 
 # cessna 172p		
