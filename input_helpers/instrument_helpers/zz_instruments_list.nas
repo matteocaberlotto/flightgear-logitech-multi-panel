@@ -16,6 +16,7 @@ var instrumentsProps = {
 		instr_radio_transponder_generic,
 		instr_ap_generic,
 		instr_ap_md80,
+		instr_ap_md11,
 		instr_ap_737yv,
 		instr_ap_octal,
 		instr_hdg_ind_generic,
