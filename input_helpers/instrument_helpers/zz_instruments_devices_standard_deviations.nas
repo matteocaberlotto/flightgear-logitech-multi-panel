@@ -14,6 +14,7 @@ var nameDeviations = {
 			"kap140-current/btn_on_off": "kap140-current/btn_ap"
 		},
 		"ap/octal": {
+			"ap/adjust": "ap/fcu_adjust",
 			"ap/btn_on_off": "ap/fcu_ap1",
 			"ap/btn_hdg": "ap/fcu_hdg_pull",
 			"ap/btn_nav": "ap/fcu_hdg_push",

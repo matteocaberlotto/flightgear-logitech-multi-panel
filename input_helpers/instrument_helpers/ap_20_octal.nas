@@ -5,6 +5,10 @@ var instr_ap_octal = {
         existenceTester: func() { return isOctal(); },
         functions: {"ap": 19},
         actions: {
+            "ap/fcu_adjust": {
+                btnType: "biased",
+                press: func(num, param) { adjustOctal(param.status, param.direction); }
+            },
             "ap/fcu_ap1": {btnType: "biased", press: func(num, param) { pressOctalAp(); }},
             "ap/fcu_hdg_pull": {btnType: "biased", press: func(num, param) { pressOctalHdg(); }},
             "ap/fcu_hdg_push": {btnType: "biased", press: func(num, param) { pressOctalNav(); }},

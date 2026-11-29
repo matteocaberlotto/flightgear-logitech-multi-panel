@@ -116,7 +116,8 @@
 	var adjustAp = func(factor) {
         var status = getSelectorStatus();
         if (input_helpers.isOctalMode(status)) {
-            input_helpers.adjustOctal(status, factor);
+            input_helpers.buttonPressedMatchName("saitek-multi", "ap/adjust", "biased", 0,
+                {status: status, direction: factor});
             return;
         }
         if (input_helpers.isCessnaKap140()) {
