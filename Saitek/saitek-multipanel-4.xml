@@ -75,7 +75,6 @@
 
 		var getDisplayBytes = func(line) {
             var status = getSelectorStatus();
-            if (input_helpers.isCessnaKap140()) { return input_helpers.getCessnaDisplay(status, line); }
             if (feedback != nil) {
                 var bytes = feedback.display(status, line);
                 if (bytes != nil) { return bytes; }
@@ -92,8 +91,7 @@
 		var line1bytes = getDisplayBytes(0);
 		var line2bytes = getDisplayBytes(1);
 
-        if (input_helpers.isCessnaKap140()) { ledByte = input_helpers.getCessnaLEDs(); }
-        elsif (feedback != nil) { ledByte = feedback.leds(); }
+        if (feedback != nil) { ledByte = feedback.leds(); }
         elsif (contains(globals, "b777")) {
             var apEngaged = getprop("/instrumentation/afds/inputs/AP");
             if (apEngaged != nil) {

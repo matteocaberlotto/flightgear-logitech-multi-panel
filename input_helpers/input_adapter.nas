@@ -158,6 +158,12 @@ var getInstalledInstrumentName = func(instrumentType_) {
 
 # Optional feedback for instruments that already format the Multi Panel report.
 var getMultiPanelFeedback = func() {
+	if (isCessnaKap140()) {
+		var kap140 = getInstalledInstrumentName("kap140-current");
+		if (kap140 != nil and kap140 != "") {
+			return getMember([kap140, "multiPanelFeedback"], instrumentsProps);
+		}
+	}
 	var instrument = installedInstruments["ap"];
 	if (instrument != "ap/octal" and isOctal()) {
 		instrument = getInstalledInstrumentName("ap");
