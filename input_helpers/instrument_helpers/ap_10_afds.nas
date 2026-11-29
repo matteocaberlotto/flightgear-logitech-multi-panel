@@ -3,13 +3,17 @@
 # (Automatic Flight and Director System) in the Boeing 777
 # It is processed by input_adapter.nas
 # Note: At the moment, most push buttons work only on  the 777
-# (because b777.afds.xxxx is used). The 757 shares the AFDS profile
-# and uses its own MCP altitude selector and ALT HOLD command.
+# (because b777.afds.xxxx is used). The 757 and 767 share the AFDS
+# profile and use their own MCP altitude selector and ALT HOLD commands.
 # whereas the display and adjustments are expected to work 
 # also in other aircrafts.
 
+var usesMcpAltitudeDisplay = func() {
+	return contains(globals, "Boeing757") or contains(globals, "b767");
+};
+
 var afdsAltitudeProperty = func() {
-	if (contains(globals, "Boeing757")) {
+	if (usesMcpAltitudeDisplay()) {
 		return "/autopilot/settings/alt-display-ft";
 	}
 	return "/autopilot/settings/counter-set-altitude-ft";
@@ -20,7 +24,7 @@ var adjustAfdsAltitude = func(direction) {
 	var altitude = getprop(path);
 	if (altitude == nil) { return 0; }
 	altitude += 100 * direction;
-	if (contains(globals, "Boeing757")) {
+	if (usesMcpAltitudeDisplay()) {
 		altitude = math.clamp(altitude, 0, 50000);
 	}
 	setprop(path, altitude);
@@ -73,7 +77,7 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 				},
 				getValue: func() {
 					var pitchMode = getprop("/instrumentation/afds/ap-modes/pitch-mode");
-					if (contains(globals, "Boeing757")) { return pitchMode == "ALT"; }
+					if (usesMcpAltitudeDisplay()) { return pitchMode == "ALT"; }
 					return pitchMode == "ALT" and getprop("/instrumentation/afds/ap-modes/speed-mode") != "";
 				}
 			},
@@ -120,6 +124,8 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 				press: func() {
 					if (contains(globals, "Boeing757")) {
 						Boeing757.afds.input(1, 1);
+					} elsif (contains(globals, "b767")) {
+						b767.afds.input(1, 1);
 					} else {
 						b777.afds.input(mode: 1, btn: 1);
 					}
