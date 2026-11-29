@@ -265,12 +265,12 @@
 		<repeatable type="string">false</repeatable>
 		<binding>
 			<command>nasal</command>
-			<script>if (input_helpers.isMD80() or input_helpers.is737YV()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } else { if (!input_helpers.isOctal() and input_helpers.isCessnaKap140()) { input_helpers.setCessnaApButton(1); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } }</script>
+			<script>if (input_helpers.isMD80() or input_helpers.is737YV()) { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } else { if (!input_helpers.isOctal() and input_helpers.isCessnaKap140()) { input_helpers.buttonPressedMatchName("saitek-multi", "kap140-current/btn_on_off", "biased"); } else { input_helpers.buttonPressedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } }</script>
 		</binding>
 		<mod-up>
 			<binding>
 				<command>nasal</command>
-				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (input_helpers.isCessnaKap140()) { input_helpers.setCessnaApButton(0); } elsif (!input_helpers.isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
+				<script>if (!input_helpers.isMD80()) { if (!input_helpers.is737YV()) { if (input_helpers.isCessnaKap140()) { input_helpers.buttonReleasedMatchName("saitek-multi", "kap140-current/btn_on_off", "biased"); } elsif (!input_helpers.isOctal()) { input_helpers.buttonReleasedMatchName("saitek-multi", "ap/btn_on_off", "biased"); } } }</script>
 			</binding>
 		</mod-up> 
 	</event>

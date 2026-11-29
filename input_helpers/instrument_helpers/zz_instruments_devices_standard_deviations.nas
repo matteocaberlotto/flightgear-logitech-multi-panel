@@ -10,6 +10,9 @@
 
 var nameDeviations = {
 	"saitek-multi": {
+		"kap140-current/c172p": {
+			"kap140-current/btn_on_off": "kap140-current/btn_ap"
+		},
 		"ap/octal": {
 			"ap/btn_on_off": "ap/fcu_ap1",
 			"ap/btn_hdg": "ap/fcu_hdg_pull",

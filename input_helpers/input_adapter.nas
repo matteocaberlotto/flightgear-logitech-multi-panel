@@ -144,6 +144,10 @@ var getInstalledInstrumentName = func(instrumentType_) {
 		and isOctal()) {
 		installedInstruments["ap"] = getInstalledInstrument("ap");
 	}
+	# The C172P panel may become available after the input device opens.
+	if (instrumentType == "kap140-current" and installedInstruments[instrumentType] == nil) {
+		installedInstruments[instrumentType] = getInstalledInstrument(instrumentType);
+	}
 	ret = installedInstruments[instrumentType];
 	if (ret == nil) {
 		print("Warning: getInstalledInstrumentName: no known instrument found for instrumentType: >" ~ debug.string(instrumentType) ~ "<");

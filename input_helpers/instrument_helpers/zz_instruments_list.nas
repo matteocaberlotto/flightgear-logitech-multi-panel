@@ -25,6 +25,7 @@ var instrumentsProps = {
 		instr_radio_adf_kr87,
 		instr_radio_dme_ki266,
 		instr_ap_kap140,
+		instr_ap_kap140_current,
 		
 # boeing 777
 		instr_radio_rmu,
@@ -33,7 +34,7 @@ var instrumentsProps = {
 		] 
 };
 
-var intrumentFunctions = ["radio_comm", "radio_nav", "radio_adf", "radio_dme", "radio_transponder", "ap", "hdg_ind"];
+var intrumentFunctions = ["radio_comm", "radio_nav", "radio_adf", "radio_dme", "radio_transponder", "ap", "hdg_ind", "kap140-current"];
 
 print("22222222222222222222222222222222222222: instrumentsProps:");
 # debug.dump(instrumentsProps);
