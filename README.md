@@ -11,13 +11,7 @@ Currently tested on Windows 11 and 2024.1 version and almost 90% of the features
 - 737-800YV (YV3399)
 - 757-200 (by Juuso Tapaninen and John Williams)
 - 757-300 (by same authors as 757 plus others)
-
-The [Octal450 MD-11 family](https://github.com/Octal450/MD-11) has an experimental
-Multi Panel profile for the GE, PW, freighter and KMD-11 variants. The AP button
-uses AUTOFLIGHT to engage and the yoke disconnect to disengage. AUTOFLIGHT can
-also engage ATS, and the hardware ATS switch controls it independently.
-IAS selects the speed set on the FCP, and the V/S controls follow the cockpit
-V/S or FPA selection. CRS displays the NAV1 course set in the MCDU. REV is unused.
+- MD-11 by Octal450
 
 Following original README from original author (with many thanks!).
 
