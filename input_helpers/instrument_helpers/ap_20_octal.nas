@@ -4,6 +4,13 @@ var instr_ap_octal = {
         parents: [instr_ap_generic["ap/generic"]],
         existenceTester: func() { return isOctal(); },
         functions: {"ap": 19},
+        multiPanelFeedback: {
+            display: func(status, line) {
+                if (!isOctalMode(status)) { return nil; }
+                return getOctalDisplay(status, line);
+            },
+            leds: func() { return getOctalLEDs(); }
+        },
         actions: {
             "ap/fcu_adjust": {
                 btnType: "biased",

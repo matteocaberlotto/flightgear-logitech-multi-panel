@@ -159,6 +159,9 @@ var getInstalledInstrumentName = func(instrumentType_) {
 # Optional feedback for instruments that already format the Multi Panel report.
 var getMultiPanelFeedback = func() {
 	var instrument = installedInstruments["ap"];
+	if (instrument != "ap/octal" and isOctal()) {
+		instrument = getInstalledInstrumentName("ap");
+	}
 	if (instrument == nil) { return nil; }
 	return getMember([instrument, "multiPanelFeedback"], instrumentsProps);
 };
