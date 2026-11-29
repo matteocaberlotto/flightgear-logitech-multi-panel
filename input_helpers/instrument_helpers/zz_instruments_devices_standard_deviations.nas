@@ -10,6 +10,16 @@
 
 var nameDeviations = {
 	"saitek-multi": {
+		"ap/737yv": {
+			"ap/btn_on_off": "ap/mcp_cmd",
+			"ap/btn_hdg": "ap/mcp_hdg",
+			"ap/btn_nav": "ap/mcp_lnav",
+			"ap/btn_ias": "ap/mcp_spd",
+			"ap/btn_alt": "ap/mcp_alt",
+			"ap/btn_vs": "ap/mcp_vs",
+			"ap/btn_apr": "ap/mcp_appr",
+			"ap/btn_throttle": "ap/mcp_athr"
+		},
 		"ap/md80": {
 			"ap/btn_on_off": "ap/fgcp_apSwitch",
 			"ap/btn_hdg": "ap/fgcp_hdgPull",
