@@ -13,6 +13,7 @@ Currently tested on Windows 11 and 2024.1 version and almost 90% of the features
 - 757-300 (by same authors as 757 plus others)
 - MD-11 by Octal450
 - Cessna 182S by Octal450
+- A330 by Octal
 
 The [Cessna 182S](https://github.com/HHS81/c182s) also has a Multi Panel profile.
 ALT adjusts the preselected altitude in 100 ft steps. VS adjusts the climb rate
