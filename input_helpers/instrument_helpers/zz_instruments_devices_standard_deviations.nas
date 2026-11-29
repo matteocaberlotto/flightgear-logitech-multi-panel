@@ -31,6 +31,7 @@ var nameDeviations = {
 			"ap/btn_throttle": "ap/mcp_athr"
 		},
 		"ap/md80": {
+			"ap/adjust": "ap/fgcp_adjust",
 			"ap/btn_on_off": "ap/fgcp_apSwitch",
 			"ap/btn_hdg": "ap/fgcp_hdgPull",
 			"ap/btn_nav": "ap/fgcp_nav",

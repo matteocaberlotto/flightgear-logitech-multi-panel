@@ -4,6 +4,10 @@ var instr_ap_md80 = {
         existenceTester: func() { return isMD80(); },
         functions: {"ap": 20},
         actions: {
+            "ap/fgcp_adjust": {
+                btnType: "biased",
+                press: func(num, param) { adjustMD80(param.status, param.direction); }
+            },
             "ap/fgcp_apSwitch": {btnType: "biased", press: func(num, param) { pressMD80Mode("apSwitch"); }},
             "ap/fgcp_hdgPull": {btnType: "biased", press: func(num, param) { pressMD80Mode("hdgPull"); }},
             "ap/fgcp_nav": {btnType: "biased", press: func(num, param) { pressMD80Mode("nav"); }},
