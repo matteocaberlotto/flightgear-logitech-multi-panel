@@ -4,15 +4,15 @@ This is a fork of the original **great** project to make the Logitech branded ve
 
 Currently tested on Windows 11 and 2024.1 version and almost 90% of the features are working on following aircrafts:
 
-- A320 by Octal450
-- 777 official (from default hangar)
-- 777 by Franck VMD
+- A320 by legoboyvdlp
 - Cessna 172P (default aitcraft)
+- Cessna 182S by Octal450
 - 737-800YV (YV3399)
 - 757-200 (by Juuso Tapaninen and John Williams)
-- 757-300 (by same authors as 757 plus others)
+- 767-300 (by same authors as 757 plus others)
+- 777 official (from default hangar)
+- 777 by Franck VMD
 - MD-11 by Octal450
-- Cessna 182S by Octal450
 - A330 by Octal
 
 The [Cessna 182S](https://github.com/HHS81/c182s) also has a Multi Panel profile.
