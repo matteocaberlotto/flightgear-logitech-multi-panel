@@ -20,6 +20,11 @@ var instr_ap_octal = {
             "ap/fcu_hdg_pull": {btnType: "biased", press: func(num, param) { pressOctalHdg(); }},
             "ap/fcu_hdg_push": {btnType: "biased", press: func(num, param) { pressOctalNav(); }},
             "ap/fcu_vs_pull": {btnType: "biased", press: func(num, param) { pressOctalVs(); }},
+            "ap/btn_apr": {
+                btnType: "biased",
+                press: func(num, param) { fcu.FCUController.APPRButton(); },
+                release: func(num, param) { return 0; }
+            },
             "ap/fcu_athr": {
                 btnType: "toggle",
                 press: func(num, param) { setOctalAutothrust(1); },
