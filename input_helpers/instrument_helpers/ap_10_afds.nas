@@ -4,7 +4,7 @@
 # It is processed by input_adapter.nas
 # Note: At the moment, most push buttons work only on  the 777
 # (because b777.afds.xxxx is used). The 757 and 767 share the AFDS
-# profile and use their own MCP altitude selector and ALT HOLD commands.
+# profile and use their own MCP altitude selector, ALT HOLD and APP commands.
 # whereas the display and adjustments are expected to work 
 # also in other aircrafts.
 
@@ -145,7 +145,20 @@ var instr_ap_afds = { # "Auto Flight Director Systems" = autopilot in boeing 777
 			"ap/btn_vs":     { btnType: "biased", press: func() {b777.afds.input(mode: 1, btn: 2);  return 1;}, release: func() {return 1;} },
 			"ap/btn_flch":   { btnType: "biased", press: func() {b777.afds.input(mode: 1, btn: 8);  return 1;}, release: func() {return 1;} }, # Flight level change
 			# other
-			"ap/btn_apr":    { btnType: "biased", press: func() {b777.afds.input(mode: 3, btn: 1);  return 1;}, release: func() {return 1;} }, # 3: LOC/GS btns, 1: APPR btn
+			"ap/btn_apr": {
+				btnType: "biased",
+				press: func() {
+					if (contains(globals, "Boeing757")) {
+						Boeing757.afds.input(3, 1);
+					} elsif (contains(globals, "b767")) {
+						b767.afds.input(3, 1);
+					} else {
+						b777.afds.input(mode: 3, btn: 1);
+					}
+					return 1;
+				},
+				release: func() { return 1; }
+			},
 			"ap/btn_spd": {
 				btnType: "biased",
 				press: func() {
