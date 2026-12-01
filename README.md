@@ -19,9 +19,6 @@ link points to the aircraft repository or the FlightGear hangar instructions.
 | [McDonnell Douglas MD-80](https://github.com/Octal450/MD-80) | Covers the MD-81, MD-82, MD-83 and MD-87. IAS calls SPD SEL, ALT calls ALT HOLD, and APR presses ILS on the Flight Guidance Control Panel. The VS encoder adjusts the target while V/S is active. |
 | [McDonnell Douglas MD-11](https://github.com/Octal450/MD-11) | AP calls AUTOFLIGHT to engage or the AP disconnect command when engaged. IAS pulls the speed selector, ALT pushes the altitude selector, and APR presses APPR on the Flight Control Panel. The lower display shows V/S or FPA when the corresponding mode is active. |
 
-The 757 and 767 APP bindings match the cockpit commands in the linked models.
-A hardware check in FlightGear is still pending for these two bindings.
-
 Following original README from original author (with many thanks!).
 
 flightgear-saitek is a project for the open source flight simulator FlightGear.
